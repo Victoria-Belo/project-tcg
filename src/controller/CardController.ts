@@ -1,5 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { CardDTO } from "../dto/CardDTO";
+import { UpdateCardDTO } from "../dto/UpdateCardDTO";
 
 @Controller("api/v1/cards")
 export class CardController{
@@ -23,6 +24,10 @@ export class CardController{
     delete(@Param('id') id:string){
         return { message: "Rota DEL funcionando", id } 
     }
-    
 
+    @Patch(':id')
+    update(@Param('id') id:string, @Body() dto: UpdateCardDTO){
+        return { message: "Rota PATCH CARD funcionando", id, date: dto } 
+    }
+    
 }
