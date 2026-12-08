@@ -1,0 +1,9 @@
+export enum CardRarity{
+    COMMON = 'COMUM',
+    UNCOMMON = 'INCOMUM',
+    RARE = 'RARA',
+    HOLO_RARE = 'RARA_HOLOGRAFICA',
+    ULTRA_RARE = 'ULTRA_RARA',
+    SECRET_RARE = 'SECRETA',
+    PROMO = 'PROMOCIONAL',
+}
