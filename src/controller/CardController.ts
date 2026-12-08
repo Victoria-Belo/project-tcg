@@ -3,7 +3,6 @@ import { CardDTO } from "../dto/CardDTO";
 
 @Controller("api/v1/cards")
 export class CardController{
-
     @Get(':id')
     getCard(@Param('id') id: string) {
         return { message: `Buscando carta ID ${id}` };
