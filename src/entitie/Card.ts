@@ -1,12 +1,13 @@
 export class Card {
   id: number;
-  idTCG: string;
+  idTCG?: string;
+  idTCGstatus: string;
   cardName: string;
   cardLink: string;
   country: string;
-  inventory: number;
-  status: string;
-  rarity: string;
+  status: string;       //DISPONÍVEL | VENDIDO | À VENDA
+  rarity: string;      // 'COMUM' | 'RARA' | 'ULTRA RARA'...
+  condition: string;   // 'NM' | 'SP' | 'MP' | 'DMG'
   unityPrice: number;
   artist?: string;
   source?:string;
