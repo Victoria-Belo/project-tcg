@@ -1,32 +1,36 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
 import { CardDTO } from "../dto/CardDTO";
 import { UpdateCardDTO } from "../dto/UpdateCardDTO";
+import { CardService } from "../service/CardService";
 
 @Controller("api/v1/cards")
 export class CardController{
+
+    constructor(private readonly cardService: CardService){}
+
     @Get(':id')
-    getCard(@Param('id') id: string) {
-        return { message: `Buscando carta ID ${id}` };
+    getCard(@Param('id') id: number) {
+      return this.cardService.listOne(id);
     }
 
     @Get()
     getAllcards(){
-        return { message: "Rota GET ALL funcionando" } 
+        return this.cardService.listAll();
     }
 
     @Post()
     create(@Body() dto: CardDTO){
         console.log(dto);
-        return { message: "Rota POST funcionando", date: dto } 
+        return this.cardService.createOne(dto);
     }
 
     @Delete(':id')
-    delete(@Param('id') id:string){
-        return { message: "Rota DEL funcionando", id } 
+    delete(@Param('id') id:number){
+        return this.cardService.deleteOne(id);
     }
 
     @Patch(':id')
-    update(@Param('id') id:string, @Body() dto: UpdateCardDTO){
+    update(@Param('id') id:number, @Body() dto: UpdateCardDTO){
         return { message: "Rota PATCH CARD funcionando", id, date: dto } 
     }
     
