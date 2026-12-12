@@ -1,4 +1,4 @@
-export enum CardRarity{
+export enum CardRarity {
     COMMON = 'COMUM',
     UNCOMMON = 'INCOMUM',
     RARE = 'RARA',

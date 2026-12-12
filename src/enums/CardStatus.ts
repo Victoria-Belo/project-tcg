@@ -1,4 +1,4 @@
-export enum CardStatus{
+export enum CardStatus {
     AVAILABLE = 'DISPONÍVEL',
     RESERVED = 'RESERVADO',
     SOLD = 'À VENDA'
