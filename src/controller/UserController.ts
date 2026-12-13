@@ -30,6 +30,6 @@ export class UserController{
 
     @Patch(':id')
     update(@Param('id') id:number, @Body() dto: UpdateUserDTO){
-        return { message: "Rota PATCH USER funcionando", id, date: dto } 
+        return this.userService.update(id, dto); 
     }
 }

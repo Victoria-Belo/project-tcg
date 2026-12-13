@@ -29,9 +29,9 @@ export class CardController{
         return this.cardService.deleteOne(id);
     }
 
-    @Patch(':id')
-    update(@Param('id') id:number, @Body() dto: UpdateCardDTO){
-        return { message: "Rota PATCH CARD funcionando", id, date: dto } 
+    @Patch(':/user/id/idCard')
+    update(@Param('id') idUser:number, @Param('idCard')idCard: number, @Body() dto: UpdateCardDTO){
+        return this.cardService.update(idUser, idCard, dto);
     }
     
 }

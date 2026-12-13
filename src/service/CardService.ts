@@ -5,11 +5,13 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { CardDTO } from "../dto/CardDTO";
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { CardTCGStatus } from "../enums/CardTCGStatus";
+import { User } from "../entitie/User";
+import { UpdateCardDTO } from "../dto/UpdateCardDTO";
 
 @Injectable()
 export class CardService implements IBase<Card>{
 
-    constructor(@InjectRepository(Card) private readonly cardRepository : Repository<Card>){}
+    constructor(@InjectRepository(Card) private readonly cardRepository : Repository<Card>, @InjectRepository(User) private readonly userRepository : Repository<User> ){}
     
     async listOne(id:number): Promise<Card> { 
         const card = await this.cardRepository.findOneBy({id});
@@ -37,4 +39,20 @@ export class CardService implements IBase<Card>{
     deleteOne(id:number): Promise<boolean> {
         throw new Error("Method not implemented.");
     } 
+
+    async update(idUser: number, idCard: number, dto: UpdateCardDTO): Promise<Card> {
+        // 1. Busca a carta garantindo que ela existe E pertence ao usuário em uma única consulta
+        const card = await this.cardRepository.findOne({
+            where: { 
+            id: idCard, 
+            user: { id: idUser } 
+            },
+        });
+        if (!card) {
+            throw new NotFoundException(`Carta com ID ${idCard} não encontrada para este usuário`);
+        }
+        Object.assign(card, dto);
+        return await this.cardRepository.save(card);
+    }
+
 }
