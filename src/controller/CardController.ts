@@ -24,12 +24,12 @@ export class CardController{
         return this.cardService.createOne(dto);
     }
 
-    @Delete(':id')
-    delete(@Param('id') id:number){
-        return this.cardService.deleteOne(id);
+    @Delete('user/:id/:idCard')
+    delete(@Param('id') idUser:number, @Param('idCard') idCard:number){
+        return this.cardService.deleteOne(idUser, idCard);
     }
 
-    @Patch(':/user/id/idCard')
+    @Patch('user/:id/:idCard')
     update(@Param('id') idUser:number, @Param('idCard')idCard: number, @Body() dto: UpdateCardDTO){
         return this.cardService.update(idUser, idCard, dto);
     }

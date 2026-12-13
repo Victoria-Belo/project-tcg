@@ -47,7 +47,6 @@ export class Userservice implements IBase<User>{
         if (!user) {
             throw new NotFoundException('Usuário não encontrado');
         }
-
         return await this.userRepository.save(user);
     }
 

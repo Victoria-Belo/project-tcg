@@ -36,8 +36,20 @@ export class CardService implements IBase<Card>{
         });
         return await this.cardRepository.save(newCard);
     }
-    deleteOne(id:number): Promise<boolean> {
-        throw new Error("Method not implemented.");
+    
+    async deleteOne(idUser:number, id:number): Promise<boolean> {
+        //deletar uma carta exige: 1) saber se user existe. 2) saber se carta existe.2+queries = findOne
+        const card = await this.cardRepository.findOne({
+            where: { 
+            id, 
+            user: { id: idUser } 
+            },
+        });
+        if (!card) {
+            throw new NotFoundException(`Carta com ID ${id} não encontrada para este usuário`);
+        }
+        await this.cardRepository.remove(card);
+        return true;
     } 
 
     async update(idUser: number, idCard: number, dto: UpdateCardDTO): Promise<Card> {
