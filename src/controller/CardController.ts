@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
 import { CardDTO } from "../dto/CardDTO";
 import { UpdateCardDTO } from "../dto/UpdateCardDTO";
 import { CardService } from "../service/CardService";
@@ -14,8 +14,14 @@ export class CardController{
     }
 
     @Get()
-    getAllcards(){
-        return this.cardService.listAll();
+    getAllcards(
+    @Query('cardName') cardName?: string, 
+    @Query('page') page?: string, 
+    @Query('limit') limit?: string){
+        return this.cardService.listAll({
+        cardName,
+        page: page ? Number(page) : undefined,
+        limit: limit ? Number(limit) : undefined});
     }
 
     @Post()
