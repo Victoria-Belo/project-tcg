@@ -26,15 +26,15 @@ export class Userservice implements IBase<User>{
     }
     async createOne(dto:UserDTO): Promise<User> {
         const user = this.userRepository.create({...dto}); 
-        return this.userRepository.save(user);
+        return await this.userRepository.save(user);
     }
 
     async deleteOne(id:number): Promise<boolean>{
-        const user = this.userRepository.findOneBy({id});
-        if(!user){
+        const user = await this.userRepository.findOneBy({id});
+        if(!user){ 
             return false;
         }
-        this.userRepository.delete(id);
+        await this.userRepository.delete(id);
         return true;
     }
 
