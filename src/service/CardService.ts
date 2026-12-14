@@ -48,8 +48,7 @@ export class CardService implements IBase<Card>{
             itemsPerPage: limit,
             totalPages: Math.ceil(total / limit),
             },
-        };      
-
+        };  
     }
     
     async listOne(id:number): Promise<Card> { 

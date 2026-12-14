@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
 import { UserDTO } from "../dto/UserDTO";
 import { UpdateUserDTO } from "../dto/UpdateUserDTO";
 import { Userservice } from "../service/UserService";
@@ -14,8 +14,15 @@ export class UserController{
     }
 
     @Get()
-    getAllUsers(){
-        return this.userService.listAll(); 
+    getAllUsers(@Query('name') username?: string, 
+        @Query('cpf') cpf?: string,
+        @Query('page') page?: string, 
+        @Query('limit') limit?: string){
+        return this.userService.listAll({
+        username, 
+        cpf,
+        page: page ? Number(page) : undefined,
+        limit: limit ? Number(limit) : undefined}); 
     }
 
     @Post()

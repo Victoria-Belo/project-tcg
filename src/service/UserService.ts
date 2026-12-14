@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { ILike, Repository } from "typeorm";
 import { UserDTO } from "../dto/UserDTO";
 import { User } from "../entitie/User";
 import { IBase } from "../interface/IBase";
@@ -18,12 +18,47 @@ export class Userservice implements IBase<User>{
         }
         return user;       
     }
-    async listAll(): Promise<User[]> {
-        return this.userRepository.find();
+    
+
+    async listAll(filters: {
+        username?: string;
+        cpf?: string;
+        page?: number;
+        limit?: number;
+    }): Promise<User[] | { data: User[]; meta: { totalItems: number; currentPage: number; itemsPerPage: number; totalPages: number; }; }> 
+    {
+        const page = filters.page || 1;
+        const limit = filters.limit || 10;
+        const skip = (page - 1) * limit;
+        const where: any = {};
+
+        if (filters.username) {
+            where.name = ILike(`%${filters.username}%`);
+        }
+
+        if (filters.cpf) {
+            where.cpf = ILike(`%${filters.cpf}%`);
+        }                
+        // findAndCount retorna um array com [listaDeItens, totalNoBanco]
+        const [data, total] = await this.userRepository.findAndCount({
+            where,
+            take: limit,
+            skip: skip,
+            order: { id: 'DESC' }, // Mais recentes primeiro
+        });
+
+        return {
+            data,
+            meta: {
+            totalItems: total,
+            currentPage: page,
+            itemsPerPage: limit,
+            totalPages: Math.ceil(total / limit),
+            },
+        };     
+        
     }
-    listPerFilter(...args: any[]): Promise<User[]> {
-        throw new Error("Method not implemented.");
-    }
+  
     async createOne(dto:UserDTO): Promise<User> {
         const user = this.userRepository.create({...dto}); 
         return await this.userRepository.save(user);
