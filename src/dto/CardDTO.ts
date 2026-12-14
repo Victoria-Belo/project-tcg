@@ -1,9 +1,15 @@
-import { IsNumber, IsOptional, IsString} from "class-validator";
+import { IsEnum, IsNumber, IsOptional, IsString} from "class-validator";
+import { CardStatus } from "../enums/CardStatus";
+import { CardCondition } from "../enums/CardCondition";
+import { CardRarity } from "../enums/CardRarity";
 
 export class CardDTO{
   @IsOptional()
   @IsString()
   idTCG: string | null;
+
+  @IsNumber()
+  userId: number;
 
   @IsString()
   cardName: string;
@@ -14,14 +20,14 @@ export class CardDTO{
   @IsString()
   country: string;
 
-  @IsString()
-  status: string;  // 'DISPONÍVEL' | 'VENDIDO' | 'À VENDA'
+  @IsEnum(CardStatus)
+  status: CardStatus;  // 'DISPONÍVEL' | 'VENDIDO' | 'À VENDA'
 
-  @IsString()
-  rarity: string; // 'COMUM' | 'RARA' | 'ULTRA RARA'...
+  @IsEnum(CardRarity)
+  rarity: CardRarity; // 'COMUM' | 'RARA' | 'ULTRA RARA'...
 
-  @IsString()
-  condition: string;   // 'NM' | 'SP' | 'MP' | 'DMG'
+  @IsEnum(CardCondition)
+  condition: CardCondition;   // 'NM' | 'SP' | 'MP' | 'DMG'
 
   @IsNumber()
   unityPrice: number;

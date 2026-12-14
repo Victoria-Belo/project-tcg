@@ -1,4 +1,4 @@
-export enum CardCondition{
+export enum CardCondition {
   M = 'M',     // Mint (Impecável, recém-saída do pacote, sem nenhum detalhe)
   NM = 'NM',   // Near Mint (Quase nova, mínimo desgaste imperceptível — padrão de carta nova)
   SP = 'SP',   // Slightly Played (Levemente jogada, pequenas marcas nas bordas)
