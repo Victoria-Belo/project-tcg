@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { ILike, Repository } from "typeorm";
 import { Card } from "../entitie/Card";
 import { IBase } from "../interface/IBase";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -13,6 +13,44 @@ export class CardService implements IBase<Card>{
 
     constructor(@InjectRepository(Card) private readonly cardRepository : Repository<Card>, @InjectRepository(User) private readonly userRepository : Repository<User> ){}
     
+    async listAll(filters: {
+        cardName?: string;
+        userId?: number;
+        page?: number;
+        limit?: number;
+    }): Promise<Card[] | { data: Card[]; meta: { totalItems: number; currentPage: number; itemsPerPage: number; totalPages: number; }; }> {
+     
+        const page = filters.page || 1;
+        const limit = filters.limit || 10;
+        const skip = (page - 1) * limit;
+        const where: any = {};
+
+        if (filters.cardName) {
+            where.cardName = ILike(`%${filters.cardName}%`);
+        }
+
+        if (filters.userId) {
+            where.user = { id: filters.userId };
+        }                
+        // findAndCount retorna um array com [listaDeItens, totalNoBanco]
+        const [data, total] = await this.cardRepository.findAndCount({
+            where,
+            take: limit,
+            skip: skip,
+            order: { id: 'DESC' }, // Mais recentes primeiro
+        });
+
+        return {
+            data,
+            meta: {
+            totalItems: total,
+            currentPage: page,
+            itemsPerPage: limit,
+            totalPages: Math.ceil(total / limit),
+            },
+        };  
+    }
+    
     async listOne(id:number): Promise<Card> { 
         const card = await this.cardRepository.findOneBy({id});
         if(!card){
@@ -20,12 +58,8 @@ export class CardService implements IBase<Card>{
         }
         return card; 
     }
-    async listAll(): Promise<Card[]> {
-        return await this.cardRepository.find();
-    }
-    listPerFilter(...args: any[]): Card[] | Promise<Card[]> {
-        throw new Error("Method not implemented.");
-    }
+    
+  
     async createOne(dto: CardDTO): Promise<Card> {
         const cleanedId = dto.idTCG?.trim() || null;
         const newCard = this.cardRepository.create({
