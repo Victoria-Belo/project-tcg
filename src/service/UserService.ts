@@ -55,8 +55,7 @@ export class Userservice implements IBase<User>{
             itemsPerPage: limit,
             totalPages: Math.ceil(total / limit),
             },
-        };     
-        
+        };          
     }
   
     async createOne(dto:UserDTO): Promise<User> {
@@ -84,5 +83,4 @@ export class Userservice implements IBase<User>{
         }
         return await this.userRepository.save(user);
     }
-
 }

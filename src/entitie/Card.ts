@@ -3,26 +3,27 @@ import { CardStatus } from "../enums/CardStatus";
 import { CardCondition } from "../enums/CardCondition";
 import { CardRarity } from "../enums/CardRarity";
 import { User } from "./User";
+import { CardTCGStatus } from "../enums/CardTCGStatus";
 
 @Entity('card')
 export class Card {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => User, (user) => user.cards)
+  @ManyToOne(() => User, (user) => user.cards, { onDelete: 'CASCADE' })
   user: User;
 
   @Column({type: 'varchar', nullable : true})
   idTCG?: string | null;
 
-  @Column({default: 'PENDING'})
-  idTCGstatus: string;
+  @Column({default: CardTCGStatus.PENDING})
+  idTCGstatus: CardTCGStatus;
 
   @Column()
   cardName: string;
 
-  @Column()
-  cardLink: string;
+  @Column({ type: 'varchar', nullable: true })
+  cardLink: string | null;
 
   @Column()
   country: string;

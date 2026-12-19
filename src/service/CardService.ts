@@ -3,14 +3,19 @@ import { Card } from "../entitie/Card";
 import { IBase } from "../interface/IBase";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CardDTO } from "../dto/CardDTO";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { CardTCGStatus } from "../enums/CardTCGStatus";
 import { User } from "../entitie/User";
 import { UpdateCardDTO } from "../dto/UpdateCardDTO";
+import * as XLSX from 'xlsx';
+import { ImportCardDTO } from "../dto/ImportCardDTO";
+import { CardStatus } from "../enums/CardStatus";
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 
 @Injectable()
 export class CardService implements IBase<Card>{
-
+    
     constructor(@InjectRepository(Card) private readonly cardRepository : Repository<Card>, @InjectRepository(User) private readonly userRepository : Repository<User> ){}
     
     async listAll(filters: {
@@ -58,7 +63,6 @@ export class CardService implements IBase<Card>{
         }
         return card; 
     }
-    
   
     async createOne(dto: CardDTO): Promise<Card> {
         const cleanedId = dto.idTCG?.trim() || null;
@@ -69,6 +73,66 @@ export class CardService implements IBase<Card>{
             user: { id: dto.userId }
         });
         return await this.cardRepository.save(newCard);
+    }
+
+    async importFromExcel(buffer: Buffer<ArrayBufferLike>, id: number) {
+        //verificar se userId existe
+        const user = await this.userRepository.findOneBy({id});
+        if(!user){
+            throw new NotFoundException(`Usuário não encontrado`);
+        }
+        //encontrou, vamos validar o excel dele
+         // 2. Lê o arquivo Excel da memória
+        const workbook = XLSX.read(buffer, { type: 'buffer' });
+        const sheetName = workbook.SheetNames[0]; // Pega a primeira aba
+        const rawRows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+        if (rawRows.length === 0) {
+            throw new BadRequestException('A planilha está vazia.');
+        }
+        const validCards: Card[] = [];
+        const errors: { linha: number; erros: string[] }[] = [];
+
+        // O loop começa aqui, pegando linha por linha de 'rawRows'
+        for (let i = 0; i < rawRows.length; i++) {
+            const row: any = rawRows[i];
+            const lineNumber = i + 2;
+
+            const dto = plainToInstance(ImportCardDTO, {
+                idTCG: row['ID TCG'] ? String(row['ID TCG']) : undefined,
+                cardName: row['Nome da Carta'],
+                cardLink: row['Link'],
+                country: row['País'],
+                status: row['Status'] || CardStatus.AVAILABLE,
+                rarity: row['Raridade'],
+                condition: row['Condição'],
+                unityPrice: row['Preço'],
+                artist: row['Artista'],
+                source: row['Coleção'],
+                obs: row['Observação'],
+            });
+            const validationErrors = await validate(dto);
+            if (validationErrors.length > 0) {
+                const messages = validationErrors.flatMap((err) => Object.values(err.constraints || {}));
+                errors.push({ linha: lineNumber, erros: messages });
+            } else {               
+                const card = new Card();
+                console.log(dto.idTCG !== null)
+                 if(dto.idTCG !== null){
+                    card.idTCGstatus = CardTCGStatus.MANUAL;
+                }
+                Object.assign(card, dto);
+                card.user = user;
+                validCards.push(card);
+            }
+        } // <-- O loop termina aqui, depois de checar todas as linhas!
+        if(errors.length > 0){
+            throw new BadRequestException({
+                message: 'Erro ao tentar importar planilha',
+                errors: errors,
+            });
+        }
+        return await this.cardRepository.save(validCards, { chunk: 500 });
+
     }
     
     async deleteOne(idUser:number, id:number): Promise<boolean> {
@@ -100,5 +164,4 @@ export class CardService implements IBase<Card>{
         Object.assign(card, dto);
         return await this.cardRepository.save(card);
     }
-
 }
