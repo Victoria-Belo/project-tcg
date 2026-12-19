@@ -1,5 +1,5 @@
 export enum CardStatus {
     AVAILABLE = 'DISPONÍVEL',
     RESERVED = 'RESERVADO',
-    SOLD = 'À VENDA'
+    SOLD = 'VENDIDO',
 }

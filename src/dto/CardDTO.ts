@@ -14,8 +14,9 @@ export class CardDTO{
   @IsString()
   cardName: string;
 
+  @IsOptional()
   @IsString()
-  cardLink: string;
+  cardLink: string | null;
 
   @IsString()
   country: string;

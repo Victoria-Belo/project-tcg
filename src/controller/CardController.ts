@@ -1,7 +1,9 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { CardDTO } from "../dto/CardDTO";
 import { UpdateCardDTO } from "../dto/UpdateCardDTO";
 import { CardService } from "../service/CardService";
+import { FileInterceptor } from '@nestjs/platform-express';
+import 'multer';
 
 @Controller("api/v1/cards")
 export class CardController{
@@ -29,6 +31,26 @@ export class CardController{
         console.log(dto);
         return this.cardService.createOne(dto);
     }
+
+    @Post('import')
+    @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: 5 * 1024 * 1024 }, // Limite de 5MB
+      fileFilter: (req, file, cb) => {
+        if (!file.originalname.match(/\.(xlsx|xls)$/)) {
+          return cb(new BadRequestException('Apenas arquivos Excel (.xlsx, .xls) são permitidos!'), false);
+        }
+        cb(null, true);
+      },
+    }),)
+    importData(@UploadedFile() file: Express.Multer.File){
+        if (!file) {
+            throw new BadRequestException('Nenhum arquivo foi enviado.');
+        }
+        const userId = 3; //vou mexer conforme mudar de user
+
+        return this.cardService.importFromExcel(file.buffer, userId);
+    }    
 
     @Delete('user/:id/:idCard')
     delete(@Param('id') idUser:number, @Param('idCard') idCard:number){
