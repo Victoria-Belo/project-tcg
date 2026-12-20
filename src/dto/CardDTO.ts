@@ -41,6 +41,9 @@ export class CardDTO{
   @IsString()
   source?:string | null;
 
+  @IsNumber()
+  costPrice: number;
+
   @IsOptional()
   @IsString()
   obs?: string | null;
