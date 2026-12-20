@@ -4,6 +4,7 @@ import { UpdateCardDTO } from "../dto/UpdateCardDTO";
 import { CardService } from "../service/CardService";
 import { FileInterceptor } from '@nestjs/platform-express';
 import 'multer';
+import { DashboardFilterDTO } from "../dto/DashboardFilterDTO";
 
 @Controller("api/v1/cards")
 export class CardController{
@@ -61,5 +62,11 @@ export class CardController{
     update(@Param('id') idUser:number, @Param('idCard')idCard: number, @Body() dto: UpdateCardDTO){
         return this.cardService.update(idUser, idCard, dto);
     }
+
+    @Get('dashboard')
+    getDashboard(
+    @Query() filters: DashboardFilterDTO){
+        const userId = 1; 
+        return this.cardService.getDashboard(userId, filters)
     
 }
