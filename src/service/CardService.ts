@@ -202,6 +202,9 @@ export class CardService implements IBase<Card>{
         let countAvailable = 0;
         let countForSale = 0;
         let countSold = 0;
+       
+        //para gráficos
+        const byRarity: Record<string, { count: number; totalValue: number }> = {};
 
         // 5. Percorre cada carta somando os valores nas caixinhas certas
         for (const card of cards) {
@@ -211,6 +214,19 @@ export class CardService implements IBase<Card>{
 
             // Soma o custo de toda carta que entrou na coleção
             totalInvested += cost;
+
+            // Pega a raridade da carta atual (ex: 'RARA')
+            const rarityKey = card.rarity;
+
+            // Se ainda não existe essa raridade no objeto, cria ela zerada
+            if (!byRarity[rarityKey]) {
+                byRarity[rarityKey] = { count: 0, totalValue: 0 };
+            }
+
+            // Soma +1 na quantidade e o preço da carta no valor total daquela raridade
+            byRarity[rarityKey].count += 1;
+            byRarity[rarityKey].totalValue = Number((byRarity[rarityKey].totalValue + price).toFixed(2));
+
 
             // Verifica o status da carta para separar o que já virou dinheiro do que ainda é estoque
             // (Ajuste os nomes dos Enums abaixo caso no seu código estejam diferentes, ex: CardStatus.VENDIDO)
@@ -250,6 +266,7 @@ export class CardService implements IBase<Card>{
                 stockValue: Number(stockValue.toFixed(2)),
                 potentialProfit: Number(potentialProfit.toFixed(2)),
             },
+            charts: { byRarity }
         };
     }
     

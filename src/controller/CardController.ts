@@ -11,6 +11,13 @@ export class CardController{
 
     constructor(private readonly cardService: CardService){}
 
+    @Get('dashboard')
+    getDashboard(
+    @Query() filters: DashboardFilterDTO){
+        const userId = 1; 
+        return this.cardService.getDashboard(userId, filters)
+    }
+    
     @Get(':id')
     getCard(@Param('id') id: number) {
       return this.cardService.listOne(id);
@@ -48,7 +55,7 @@ export class CardController{
         if (!file) {
             throw new BadRequestException('Nenhum arquivo foi enviado.');
         }
-        const userId = 3; //vou mexer conforme mudar de user
+        const userId = 1; //vou mexer conforme mudar de user
 
         return this.cardService.importFromExcel(file.buffer, userId);
     }    
@@ -61,12 +68,5 @@ export class CardController{
     @Patch('user/:id/:idCard')
     update(@Param('id') idUser:number, @Param('idCard')idCard: number, @Body() dto: UpdateCardDTO){
         return this.cardService.update(idUser, idCard, dto);
-    }
-
-    @Get('dashboard')
-    getDashboard(
-    @Query() filters: DashboardFilterDTO){
-        const userId = 1; 
-        return this.cardService.getDashboard(userId, filters)
-    
+    }    
 }
