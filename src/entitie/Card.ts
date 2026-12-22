@@ -45,6 +45,9 @@ export class Card {
 
   @Column({type: 'varchar', nullable:true})
   source?:string | null;
+  
+  @Column({type:'decimal', precision:10, scale:2})
+  costPrice: number;
 
   @Column({type:'varchar', nullable:true})
   obs?: string | null;

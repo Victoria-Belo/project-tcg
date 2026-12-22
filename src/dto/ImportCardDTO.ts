@@ -41,6 +41,10 @@ export class ImportCardDTO{
     @IsString()
     source?:string | null;
 
+    @Type(() => Number)
+    @IsNumber()
+    costPrice: number;
+
     @IsOptional()
     @IsString()
     obs?: string | null;
