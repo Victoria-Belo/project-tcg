@@ -16,8 +16,14 @@ export class User{
     @Column()
     name:string;
     
-    @Column()
+    @Column({ unique: true})
     email:string;
+
+    @Column()
+    password:string;
+
+    @Column({ default: 'USER' })
+    role:string;
     
     @Column({ type: 'datetime', nullable: true })
     lastLogin:Date;
@@ -27,5 +33,6 @@ export class User{
 
     @UpdateDateColumn() 
     updatedAt: Date;
+    
     
 }

@@ -3,12 +3,15 @@ import { UserDTO } from "../dto/UserDTO";
 import { User } from "../entitie/User";
 import { IBase } from "../interface/IBase";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { ConflictException, Injectable, NotFoundException } from "@nestjs/common";
 import { UpdateUserDTO } from "../dto/UpdateUserDTO";
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class Userservice implements IBase<User>{
-    
+
+    private readonly SALT_ROUNDS = 10;
+
     constructor(@InjectRepository(User) private readonly userRepository: Repository<User>){}
     
     async listOne(id:number): Promise<User> {
@@ -17,8 +20,7 @@ export class Userservice implements IBase<User>{
             throw new NotFoundException(`Usuário com ID ${id} não encontrado`);
         }
         return user;       
-    }
-    
+    }    
 
     async listAll(filters: {
         username?: string;
@@ -59,7 +61,9 @@ export class Userservice implements IBase<User>{
     }
   
     async createOne(dto:UserDTO): Promise<User> {
-        const user = this.userRepository.create({...dto}); 
+        await this.ensureUserDoesNotExist(dto.email);
+        const hashedPassword = await this.hashPassword(dto.password);        
+        const user = this.userRepository.create({...dto, password: hashedPassword }); 
         return await this.userRepository.save(user);
     }
 
@@ -77,10 +81,36 @@ export class Userservice implements IBase<User>{
             id,
             ...dto,
         });
-
         if (!user) {
             throw new NotFoundException('Usuário não encontrado');
         }
         return await this.userRepository.save(user);
     }
+
+    private async ensureUserDoesNotExist(email: string): Promise<void> {
+        const userExists = await this.userRepository.findOne({
+        where: [{ email }],});
+        if (userExists) {
+            throw new ConflictException('E-mail já cadastrado no sistema.');
+        }
+    }
+
+    async findByEmail(email:string): Promise<User>{
+        const user = await this.userRepository.findOneBy({email});
+        if(!user){
+            throw new NotFoundException('Usuário não encontrado');
+        }
+        return user;
+    }
+    
+    private async hashPassword(plainPassword: string): Promise<string> {
+        return bcrypt.hash(plainPassword, this.SALT_ROUNDS);
+    }
+   
+    async validatePassword(plainPassword: string, hashedPassword: string): Promise<boolean> {
+        return bcrypt.compare(plainPassword, hashedPassword);
+    }
+
+    
+
 }

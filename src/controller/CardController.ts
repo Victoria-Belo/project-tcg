@@ -1,11 +1,13 @@
-import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, UploadedFile, UseGuards, UseInterceptors, Request } from "@nestjs/common";
 import { CardDTO } from "../dto/CardDTO";
 import { UpdateCardDTO } from "../dto/UpdateCardDTO";
 import { CardService } from "../service/CardService";
 import { FileInterceptor } from '@nestjs/platform-express';
 import 'multer';
 import { DashboardFilterDTO } from "../dto/DashboardFilterDTO";
+import { AuthGuard } from "../auth/AuthGuard";
 
+@UseGuards(AuthGuard)
 @Controller("api/v1/cards")
 export class CardController{
 
@@ -13,8 +15,8 @@ export class CardController{
 
     @Get('dashboard')
     getDashboard(
-    @Query() filters: DashboardFilterDTO){
-        const userId = 1; 
+    @Query() filters: DashboardFilterDTO, @Request() req: { user: {sub: number; email: string; role: string}}){
+        const userId = req.user.sub; 
         return this.cardService.getDashboard(userId, filters)
     }
     
@@ -51,12 +53,12 @@ export class CardController{
         cb(null, true);
       },
     }),)
-    importData(@UploadedFile() file: Express.Multer.File){
+    importData(@UploadedFile() file: Express.Multer.File, @Request() req: { user: {sub: number; email: string; role: string}}){
         if (!file) {
             throw new BadRequestException('Nenhum arquivo foi enviado.');
-        }
-        const userId = 1; //vou mexer conforme mudar de user
-
+        }        
+        const userId = req.user.sub; 
+        console.log("o que tem dentro do req.user.sub? ->", userId);
         return this.cardService.importFromExcel(file.buffer, userId);
     }    
 

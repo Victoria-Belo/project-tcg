@@ -1,8 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
 import { UserDTO } from "../dto/UserDTO";
 import { UpdateUserDTO } from "../dto/UpdateUserDTO";
 import { Userservice } from "../service/UserService";
+import { AuthGuard } from "../auth/AuthGuard";
 
+@UseGuards(AuthGuard)
 @Controller("api/v1/users")
 export class UserController{
 

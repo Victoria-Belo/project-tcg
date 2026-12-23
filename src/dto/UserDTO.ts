@@ -1,4 +1,4 @@
-import { IsEmail, IsString, Length, Matches } from "class-validator";
+import { IsEmail, IsNotEmpty, IsString, Length, Matches } from "class-validator";
 import { IsCPF } from "../validator/ValidateCPF";
 export class UserDTO{
      @IsString()
@@ -12,4 +12,9 @@ export class UserDTO{
     
         @IsEmail({}, { message: 'E-mail inválido' })
         email:string;    
+
+        @Length(5, 8, { message: 'A senha deve possuir de 5 a 8 caracteres'})
+        @IsString()
+        @IsNotEmpty({ message: 'Senha não pode ser vazia'})
+        password:string;
 }
