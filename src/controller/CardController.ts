@@ -6,6 +6,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import 'multer';
 import { DashboardFilterDTO } from "../dto/DashboardFilterDTO";
 import { AuthGuard } from "../auth/AuthGuard";
+import { Roles } from "../auth/decorator/roles";
+import { RolesGuard } from "../auth/RolesGuard";
 
 @UseGuards(AuthGuard)
 @Controller("api/v1/cards")
@@ -25,6 +27,8 @@ export class CardController{
       return this.cardService.listOne(id);
     }
 
+    @UseGuards(AuthGuard, RolesGuard)
+    @Roles('ADMIN')
     @Get()
     getAllcards(
     @Query('cardName') cardName?: string, 
